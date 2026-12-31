@@ -25,37 +25,12 @@ if game.PlaceId ~= 2202352383 or not player then
 	return
 end
 
--- Auth gate removed: load SmugLib and neutralize any key/auth hooks before CreateWindow.
 local okLibrary, Library = pcall(function()
 	local url = "https://raw.githubusercontent.com/Xa3ro5/LifeIsRoblox/refs/heads/main/SmugLibCoreV2.lua"
 	local source = game:HttpGet(url .. "?spts=" .. HttpService:GenerateGUID(false), true)
-
-	-- Strip common in-source key-check patterns before compile.
-	source = source
-		:gsub("[Kk]ey[Ss]ystem%s*=%s*true", "KeySystem = false")
-		:gsub("[Rr]equire[Kk]ey%s*=%s*true", "RequireKey = false")
-		:gsub("[Cc]heck[Kk]ey%s*=%s*true", "CheckKey = false")
-		:gsub("[Aa]uth%s*=%s*true", "Auth = false")
-
 	local factory, compileError = loadstring(source, "SmugLibCoreV2")
 	assert(factory, compileError)
-	local lib = factory()
-
-	-- Runtime stub: neuter any remaining key/auth entrypoints.
-	if type(lib) == "table" then
-		local killTargets = {
-			"Auth", "Authenticate", "CheckKey", "VerifyKey", "ValidateKey",
-			"RequestKey", "GetKey", "LoadKey", "KeySystem", "RequireKey",
-			"KeyCheck", "KeyPrompt", "Login", "Verify",
-		}
-		for _, name in ipairs(killTargets) do
-			if lib[name] ~= nil then
-				lib[name] = function() return true end
-			end
-		end
-	end
-
-	return lib
+	return factory()
 end)
 if not okLibrary or type(Library) ~= "table" or type(Library.CreateWindow) ~= "function" then
 	warn("[SPTS] SmugLib: " .. tostring(Library))
