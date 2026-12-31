@@ -25,9 +25,10 @@ if game.PlaceId ~= 2202352383 or not player then
 	return
 end
 
+-- Load SmugLib from local workspace file (no key system).
 local okLibrary, Library = pcall(function()
-	local url = "https://raw.githubusercontent.com/Xa3ro5/LifeIsRoblox/refs/heads/main/SmugLibCoreV2.lua"
-	local source = game:HttpGet(url .. "?spts=" .. HttpService:GenerateGUID(false), true)
+	assert(type(readfile) == "function", "executor lacks readfile")
+	local source = readfile("SmugLibCoreV2.lua")
 	local factory, compileError = loadstring(source, "SmugLibCoreV2")
 	assert(factory, compileError)
 	return factory()
